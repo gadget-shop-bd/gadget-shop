@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101828">
+<title>Gadget Shop | Online Store</title>
+<style>
+:root{--ink:#101828;--muted:#667085;--brand:#635bff;--bg:#f6f7fb;--line:#eaecf0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#101828;color:#fff;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:800;letter-spacing:.2px}.logo span{color:#a5a0ff}
+header small{color:#d0d5dd}.cart-btn{border:0;border-radius:999px;background:#fff;color:#101828;padding:11px 16px;font-weight:700;cursor:pointer}
+.hero{padding:54px 5%;background:linear-gradient(115deg,#171d35,#38318b);color:#fff}
+.hero-inner{max-width:1100px;margin:auto}.eyebrow{color:#c7c3ff;font-weight:700;font-size:13px;letter-spacing:1px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.1;margin:12px 0}.hero p{color:#e4e2ff;max-width:550px;line-height:1.7}
+.search{display:flex;max-width:540px;margin-top:24px;background:#fff;border-radius:12px;padding:5px}.search input{flex:1;min-width:0;border:0;padding:12px;outline:0;font-size:15px}.search button{border:0;background:var(--brand);color:#fff;padding:0 18px;border-radius:9px;font-weight:700}
+main{max-width:1100px;margin:32px auto;padding:0 5%}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.section-head h2{margin:0;font-size:25px}.hint{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #10182808}
+.photo{height:170px;background:#eef0ff;display:grid;place-items:center;font-size:62px}.info{padding:15px}.category{color:var(--brand);font-size:12px;font-weight:700}.info h3{margin:7px 0;font-size:17px}.price{font-size:19px;font-weight:800;margin:10px 0}.old{font-size:13px;color:#98a2b3;text-decoration:line-through;margin-left:6px}
+.add{width:100%;border:0;border-radius:10px;padding:11px;background:var(--ink);color:white;font-weight:700;cursor:pointer}.add:hover{background:var(--brand)}
+.empty{background:#fff;border:1px dashed #cbd0da;border-radius:14px;padding:28px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{text-align:center;color:var(--muted);padding:28px 5%;font-size:13px}
+.overlay{display:none;position:fixed;inset:0;background:#10182888;z-index:5;padding:16px;overflow:auto}.panel{background:white;max-width:520px;margin:30px auto;border-radius:18px;padding:22px}
+.panel-top{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
+.cart-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}.qty button{border:0;background:#eee;border-radius:6px;padding:4px 9px;cursor:pointer}
+.total{font-size:20px;font-weight:800;text-align:right;margin:18px 0}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,textarea{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:9px;font:inherit}textarea{min-height:70px;resize:vertical}
+.order{width:100%;padding:13px;border:0;border-radius:10px;background:#16a34a;color:white;font-weight:800;font-size:15px;cursor:pointer}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+@media(max-width:520px){.hero{padding:40px 5%}.photo{height:145px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.info{padding:11px}.info h3{font-size:15px}.price{font-size:16px}.add{font-size:12px;padding:10px}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">Gadget <span>Shop</span></div><small>আপনার অনলাইন শপিং ঠিকানা</small></div><button class="cart-btn" onclick="openCart()">🛒 কার্ট (<span id="count">0</span>)</button></header>
+<section class="hero"><div class="hero-inner"><div class="eyebrow">WELCOME TO GADGET SHOP</div><h1>পছন্দের পণ্য,<br>সহজ অনলাইন শপিং</h1><p>মোবাইল, গ্যাজেট, ফ্যাশন এবং দৈনন্দিন প্রয়োজনীয় পণ্য—সব এক জায়গায়।</p><div class="search"><input id="search" placeholder="পণ্য খুঁজুন..." oninput="renderProducts()"><button onclick="renderProducts()">খুঁজুন</button></div></div></section>
+<main><div class="section-head"><h2>জনপ্রিয় পণ্য</h2><span class="hint">ডেমো পণ্য—নিজের পণ্য দিয়ে বদলে নিন</span></div><div class="grid" id="products"></div></main>
+<footer>© <span id="year"></span> Gadget Shop. সর্বস্বত্ব সংরক্ষিত।<br>অর্ডার ও ডেলিভারির বিস্তারিত জানতে যোগাযোগ করুন।</footer>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()"><div class="panel"><div class="panel-top"><h2>আপনার কার্ট</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartItems"></div><div class="total" id="total">মোট: ৳০</div><form onsubmit="checkout(event)"><label>আপনার নাম</label><input id="customer" required placeholder="নাম লিখুন"><label>মোবাইল নম্বর</label><input id="phone" required inputmode="tel" placeholder="01XXXXXXXXX"><label>ডেলিভারি ঠিকানা</label><textarea id="address" required placeholder="সম্পূর্ণ ঠিকানা লিখুন"></textarea><button class="order" type="submit">WhatsApp-এ অর্ডার পাঠান</button></form><p class="note">অর্ডার পাঠাতে দোকানের WhatsApp নম্বর কোডে বসাতে হবে। নিচের নির্দেশনা দেখুন।</p></div></div>
+<script>
+// নিজের পণ্যের নাম, দাম, ক্যাটাগরি ও ইমোজি এখানে পরিবর্তন করুন।
+const products=[
+{id:1,name:"ওয়্যারলেস ইয়ারবাড",category:"গ্যাজেট",price:850,emoji:"🎧"},
+{id:2,name:"স্মার্ট ওয়াচ",category:"ইলেকট্রনিক্স",price:1450,emoji:"⌚"},
+{id:3,name:"ব্যাকপ্যাক",category:"ফ্যাশন",price:990,emoji:"🎒"},
+{id:4,name:"পাওয়ার ব্যাংক",category:"মোবাইল এক্সেসরিজ",price:1250,emoji:"🔋"},
+{id:5,name:"সানগ্লাস",category:"ফ্যাশন",price:450,emoji:"🕶️"},
+{id:6,name:"ব্লুটুথ স্পিকার",category:"ইলেকট্রনিক্স",price:1100,emoji:"🔊"}
+];
+const cart={};
+const money=n=>"৳"+Number(n).toLocaleString("bn-BD");
+function renderProducts(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const shown=products.filter(p=>(p.name+" "+p.category).toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=shown.length?shown.map(p=>`<article class="card"><div class="photo">${p.emoji}</div><div class="info"><div class="category">${p.category}</div><h3>${p.name}</h3><div class="price">${money(p.price)}</div><button class="add" onclick="addToCart(${p.id})">কার্টে যোগ করুন</button></div></article>`).join(""):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>';
+}
+function addToCart(id){cart[id]=(cart[id]||0)+1;updateCount()}
+function updateCount(){document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function openCart(){document.getElementById("overlay").style.display="block";renderCart()}
+function closeCart(){document.getElementById("overlay").style.display="none"}
+function renderCart(){
+ const entries=Object.entries(cart).filter(([id,q])=>q>0);
+ document.getElementById("cartItems").innerHTML=entries.length?entries.map(([id,q])=>{const p=products.find(x=>x.id==id);return `<div class="cart-row"><div><b>${p.name}</b><br>${money(p.price)} × ${q}</div><div class="qty"><button onclick="changeQty(${id},-1)">−</button> ${q} <button onclick="changeQty(${id},1)">+</button></div></div>`}).join(""):'<div class="empty">কার্ট এখনো খালি।</div>';
+ const total=entries.reduce((s,[id,q])=>s+products.find(p=>p.id==id).price*q,0);
+ document.getElementById("total").textContent="মোট: "+money(total);
+}
+function changeQty(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);updateCount();renderCart()}
+function checkout(e){
+ e.preventDefault();
+ const entries=Object.entries(cart).filter(([id,q])=>q>0);
+ if(!entries.length){alert("আগে কার্টে পণ্য যোগ করুন।");return}
+ const lines=entries.map(([id,q])=>{const p=products.find(x=>x.id==id);return `${p.name} x ${q} = ${money(p.price*q)}`});
+ const total=entries.reduce((s,[id,q])=>s+products.find(p=>p.id==id).price*q,0);
+ const msg=`Gadget Shop অর্ডার%0A${encodeURIComponent(lines.join("\n"))}%0Aমোট: ${encodeURIComponent(money(total))}%0Aনাম: ${encodeURIComponent(document.getElementById("customer").value)}%0Aফোন: ${encodeURIComponent(document.getElementById("phone").value)}%0Aঠিকানা: ${encodeURIComponent(document.getElementById("address").value)}`;
+ const whatsappNumber="8801XXXXXXXXX"; // এখানে নিজের WhatsApp নম্বর বসান; + বা স্পেস দেবেন না।
+ if(whatsappNumber.includes("X")){alert("প্রথমে কোডে whatsappNumber-এর জায়গায় নিজের WhatsApp নম্বর বসাতে হবে।");return}
+ window.open(`https://wa.me/${whatsappNumber}?text=${msg}`,"_blank");
+}
+document.getElementById("year").textContent=new Date().getFullYear();
+renderProducts();
+</script>
+</body></html>
